@@ -77,6 +77,10 @@ BOARD_KERNEL_SEPARATED_DTBO := true
 # androidboot.console=ttyMSM0; the dtb in prebuilt/dtb also has the debug
 # UART node turned off and earlycon removed). To get the UART log back for
 # bring-up, add those two arguments again and use the stock dtb.
+# The prebuilt kernel is Qualcomm's debug build: page/slab debugging is on by
+# default (graphics allocations ~10x slower), and without console= the kernel
+# console falls back to hvc0, where every printk fails. The last five options
+# turn the debugging off and keep only emergency messages on the console.
 BOARD_KERNEL_CMDLINE := \
     androidboot.hardware=qcom \
     androidboot.memcg=1 \
@@ -90,7 +94,12 @@ BOARD_KERNEL_CMDLINE := \
     cgroup.memory=nokmem,nosocket \
     pcie_ports=compat \
     iptable_raw.raw_before_defrag=1 \
-    ip6table_raw.raw_before_defrag=1
+    ip6table_raw.raw_before_defrag=1 \
+    debug_pagealloc=off \
+    page_poison=off \
+    page_owner=off \
+    slub_debug=- \
+    loglevel=1
 # Uncomment for first boots on a userdebug build if SELinux denials block boot:
 # BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 
