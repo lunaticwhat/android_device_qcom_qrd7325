@@ -114,6 +114,14 @@ Settings hid every 5G entry. Set to `26,26` (NR/LTE/GSM/WCDMA) for both SIM slot
   `patches/packages/modules/Bluetooth/0001-controller-le-read-buffer-size-v2-fallback.patch`
   with `git -C packages/modules/Bluetooth apply` before building.
 
+### Performance: debug kernel options
+- The prebuilt kernel (5.4.147-qgki-debug) is Qualcomm's debug build, with
+  DEBUG_PAGEALLOC, PAGE_POISONING, PAGE_OWNER and SLUB_DEBUG on by default, which makes
+  graphics buffer allocation about 10x slower (stutter on unlock and app open/close).
+  With no `console=`, the kernel console also falls back to `hvc0`, where every printk fails.
+- `BOARD_KERNEL_CMDLINE` now adds `debug_pagealloc=off page_poison=off page_owner=off
+  slub_debug=- loglevel=1` (vendor_boot only; same options as the HyperOS port on this phone).
+
 ### Known limitations
 - **VoNR:** not possible with this vendor. VoNR needs the AIDL radio HAL (voice 2.0);
   the Android 11 vendor only has radio HAL 1.x.
